@@ -1,0 +1,31 @@
+// NoisyGyroSimulation, the composition in model/architecture.sysml.
+// Regenerate with: dot -Tpng -Gdpi=150 docs/architecture.dot -o docs/architecture.png
+digraph NoisyGyroSimulation {
+    rankdir=LR;
+    label="NoisyGyroSimulation  (step3_gyro_noise.py)";
+    labelloc="t";
+    fontname="Helvetica"; fontsize=14;
+    nodesep=0.4; ranksep=1.0; pad=0.25; bgcolor="white";
+    node [shape=box, style="rounded,filled", fillcolor="#f6f8fa", color="#57606a",
+          fontname="Helvetica", fontsize=11, margin="0.16,0.10"];
+    edge [color="#57606a", fontname="Helvetica", fontsize=9, arrowsize=0.7];
+
+    scenario [label="SimulationScenario\nstep 0.05 s   seed 42\n(parameters, not a part of the loop)",
+              style="rounded,dashed", fillcolor="#ffffff", fontsize=9];
+
+    plant      [label="RigidBodyPlant\nI = diag(0.08, 0.10, 0.12) kg.m2"];
+    gyro       [label="GyroModel\nbias + white noise"];
+    controller [label="PDController\nKp = diag(0.20, 0.25, 0.30)\nKd = diag(0.12, 0.14, 0.16)"];
+    actuator   [label="ReactionWheelActuator\n|tau| <= 0.02 N.m"];
+    recorder   [label="Recorder\nhistories + figure"];
+
+    {rank=same; gyro; controller; actuator;}
+    {rank=same; plant; recorder;}
+
+    gyro       -> controller [label="rateOut → rateIn\nmeasured rate"];
+    plant      -> controller [label="attitudeOut → attitudeIn\ntrue attitude"];
+    controller -> actuator   [label="torqueOut → torqueIn\ncommanded torque"];
+    actuator   -> plant      [label="torqueOut → torqueIn\napplied torque"];
+    plant      -> recorder   [label="stateOut → stateIn\nattitude + true rate"];
+    scenario   -> plant      [style=dotted, arrowhead=none, color="#8c959f"];
+}
