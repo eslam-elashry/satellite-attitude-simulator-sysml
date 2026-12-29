@@ -1,0 +1,25 @@
+// One integration step, the action defs in model/architecture.sysml.
+// Regenerate with: dot -Tpng -Gdpi=150 docs/functional-flow.dot -o docs/functional-flow.png
+digraph RunSimulationStep {
+    rankdir=LR;
+    label="RunSimulationStep  (one step, repeated 400 or 2400 times)";
+    labelloc="t";
+    fontname="Helvetica"; fontsize=13;
+    nodesep=0.3; ranksep=0.55; pad=0.25; bgcolor="white";
+    node [shape=box, style="rounded,filled", fillcolor="#f6f8fa", color="#57606a",
+          fontname="Helvetica", fontsize=11, margin="0.14,0.09"];
+    edge [color="#57606a", fontname="Helvetica", fontsize=9, arrowsize=0.7];
+
+    sense     [label="SenseBodyRate"];
+    control   [label="ComputeControlTorque"];
+    limit     [label="LimitTorque"];
+    propagate [label="PropagateAttitude"];
+    record    [label="RecordState"];
+
+    sense     -> control   [label="measuredRate"];
+    control   -> limit     [label="commandedTorque"];
+    limit     -> propagate [label="appliedTorque"];
+    propagate -> record    [label="attitude, trueRate"];
+    propagate -> sense     [label="trueRate", style=dashed];
+    propagate -> control   [label="attitude", style=dashed, constraint=false];
+}
